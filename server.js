@@ -14,6 +14,11 @@ let wallet = {
     balance: 10000
 };
 
+let aviatorRound = {
+    id: null,
+    status: "ready"
+};
+
 const matches = [
     {
         id: 1,
@@ -28,6 +33,53 @@ const matches = [
         odds: { home: 2.00, draw: 3.20, away: 3.50 }
     }
 ];
+
+function currentMultiplier(round, now = Date.now()) {
+    const elapsed = Math.max(0, (now - round.startedAt) / 1000);
+    return {
+        elapsed,
+        multiplier: Number(Math.exp(elapsed * 0.18).toFixed(2))
+    };
+}
+
+function getAviatorState(now = Date.now()) {
+    if (aviatorRound.status === "active") {
+        const current = currentMultiplier(aviatorRound, now);
+        if (current.multiplier >= aviatorRound.crashMultiplier) {
+            aviatorRound.status = "crashed";
+        } else {
+            return {
+                id: aviatorRound.id,
+                status: "active",
+                stake: aviatorRound.stake,
+                startedAt: aviatorRound.startedAt,
+                ...current
+            };
+        }
+    }
+
+    if (aviatorRound.status === "crashed") {
+        return {
+            id: aviatorRound.id,
+            status: "crashed",
+            stake: aviatorRound.stake,
+            crashMultiplier: aviatorRound.crashMultiplier,
+            multiplier: aviatorRound.crashMultiplier
+        };
+    }
+
+    if (aviatorRound.status === "cashed_out") {
+        return {
+            id: aviatorRound.id,
+            status: "cashed_out",
+            stake: aviatorRound.stake,
+            multiplier: aviatorRound.multiplier,
+            payout: aviatorRound.payout
+        };
+    }
+
+    return { status: "ready", multiplier: 1, elapsed: 0 };
+}
 
 // Homepage
 app.get("/", (req, res) => {
@@ -81,7 +133,72 @@ app.post("/api/bet", (req, res) => {
     });
 });
 
+app.get("/api/aviator/state", (req, res) => {
+    res.json(getAviatorState());
+});
+
+app.post("/api/aviator/start", (req, res) => {
+    const stake = Number(req.body?.stake);
+
+    if (!Number.isInteger(stake) || stake <= 0) {
+        return res.status(400).json({ error: "Enter a whole-number virtual stake." });
+    }
+
+    if (aviatorRound.status === "active") {
+        const state = getAviatorState();
+        if (state.status === "active") {
+            return res.status(409).json({ error: "A flight is already in progress." });
+        }
+    }
+
+    if (stake > wallet.balance) {
+        return res.status(400).json({ error: "Insufficient virtual credits." });
+    }
+
+    wallet.balance -= stake;
+    aviatorRound = {
+        id: Date.now(),
+        status: "active",
+        stake,
+        startedAt: Date.now(),
+        crashMultiplier: Number((1.1 + Math.random() * 5.9).toFixed(2))
+    };
+
+    return res.json({
+        ...getAviatorState(),
+        balance: wallet.balance
+    });
+});
+
+app.post("/api/aviator/cashout", (req, res) => {
+    if (aviatorRound.status !== "active") {
+        return res.status(409).json({ error: "There is no active flight to cash out." });
+    }
+
+    const state = getAviatorState();
+    if (state.status !== "active") {
+        return res.status(409).json({ error: "The flight ended before cash out." });
+    }
+
+    const payout = Math.floor(aviatorRound.stake * state.multiplier);
+    wallet.balance += payout;
+    aviatorRound = {
+        ...aviatorRound,
+        status: "cashed_out",
+        multiplier: state.multiplier,
+        payout
+    };
+
+    return res.json({
+        ...getAviatorState(),
+        balance: wallet.balance
+    });
+});
+
 app.post("/api/wallet/reset", (req, res) => {
+    if (aviatorRound.status === "active" && getAviatorState().status === "active") {
+        return res.status(409).json({ error: "Finish the active flight before resetting credits." });
+    }
     wallet.balance = 10000;
     res.json(wallet);
 });
