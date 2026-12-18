@@ -1,0 +1,97 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f4f1;
+    color: #222;
+}
+
+header {
+    background: #075b35;
+    color: white;
+    padding: 25px;
+}
+
+header h1 {
+    font-size: 30px;
+    font-weight: bold;
+}
+
+header p {
+    margin-top: 5px;
+}
+
+.wallet {
+    margin-top: 15px;
+    background: #064428;
+    padding: 12px;
+    border-radius: 6px;
+}
+
+main {
+    padding: 20px;
+    max-width: 1100px;
+    margin: auto;
+}
+
+h2 {
+    margin-bottom: 20px;
+}
+
+.match {
+    background: white;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px #ddd;
+}
+
+.teams {
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.odds {
+    display: flex;
+    gap: 10px;
+}
+
+.odds button {
+    flex: 1;
+    padding: 12px;
+    background: #087c45;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.odds button:hover {
+    background: #064428;
+}
+
+.betslip {
+    background: white;
+    padding: 20px;
+    margin-top: 25px;
+    border-radius: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 15px 0;
+}
+
+.betslip button {
+    width: 100%;
+    padding: 14px;
+    background: #075b35;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
