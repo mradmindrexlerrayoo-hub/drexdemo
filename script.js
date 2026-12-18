@@ -1,114 +1,154 @@
 let balance = 10000;
 let selected = null;
+let betting = false;
 
 async function loadWallet() {
-    const response = await fetch("/api/wallet");
-    const wallet = await response.json();
-
-    balance = wallet.balance;
-    updateBalance();
+    try {
+        const response = await fetch("/api/wallet");
+        if (!response.ok) throw new Error("Could not load wallet");
+        const wallet = await response.json();
+        balance = wallet.balance;
+        updateBalance();
+    } catch (error) {
+        showMessage(error.message, true);
+    }
 }
 
 async function loadMatches() {
-    const response = await fetch("/api/matches");
-    const matches = await response.json();
-
     const container = document.getElementById("matches");
+    container.setAttribute("aria-busy", "true");
 
-    container.innerHTML = "";
+    try {
+        const response = await fetch("/api/matches");
+        if (!response.ok) throw new Error("Could not load matches");
+        const matches = await response.json();
+        container.replaceChildren();
 
-    matches.forEach(match => {
-        container.innerHTML += `
-            <div class="match">
+        matches.forEach(match => {
+            const card = document.createElement("article");
+            card.className = "match";
 
-                <div class="teams">
-                    ${match.home} vs ${match.away}
-                </div>
+            const teams = document.createElement("div");
+            teams.className = "teams";
+            teams.textContent = `${match.home} vs ${match.away}`;
+            card.appendChild(teams);
 
-                <div class="odds">
+            const odds = document.createElement("div");
+            odds.className = "odds";
 
-                    <button onclick="selectBet(
-                        '${match.home} vs ${match.away}',
-                        'Home',
-                        ${match.odds.home}
-                    )">
-                        HOME ${match.odds.home}
-                    </button>
+            [
+                ["Home", match.odds.home],
+                ["Draw", match.odds.draw],
+                ["Away", match.odds.away]
+            ].forEach(([outcome, value]) => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.textContent = `${outcome.toUpperCase()} ${value.toFixed(2)}`;
+                button.addEventListener("click", () => selectBet(
+                    `${match.home} vs ${match.away}`,
+                    outcome,
+                    value,
+                    button
+                ));
+                odds.appendChild(button);
+            });
 
-                    <button onclick="selectBet(
-                        '${match.home} vs ${match.away}',
-                        'Draw',
-                        ${match.odds.draw}
-                    )">
-                        DRAW ${match.odds.draw}
-                    </button>
-
-                    <button onclick="selectBet(
-                        '${match.home} vs ${match.away}',
-                        'Away',
-                        ${match.odds.away}
-                    )">
-                        AWAY ${match.odds.away}
-                    </button>
-
-                </div>
-
-            </div>
-        `;
-    });
+            card.appendChild(odds);
+            container.appendChild(card);
+        });
+    } catch (error) {
+        container.innerHTML = '<p class="error">Matches could not be loaded. Please refresh.</p>';
+    } finally {
+        container.removeAttribute("aria-busy");
+    }
 }
 
-function selectBet(match, outcome, odds) {
+function selectBet(match, outcome, odds, button) {
     selected = { match, outcome, odds };
-
+    document.querySelectorAll(".odds button").forEach(item => item.classList.remove("selected"));
+    button.classList.add("selected");
     document.getElementById("selection").innerHTML =
-        `${match}<br>${outcome} @ ${odds}`;
+        `<strong>${match}</strong><span>${outcome} @ ${odds.toFixed(2)}</span>`;
+    showMessage("");
 }
 
 function updateBalance() {
     document.getElementById("balance").innerText =
-        "KSh " + balance.toLocaleString();
+        "KSh " + balance.toLocaleString("en-KE");
 }
 
-function placeBet() {
+async function placeBet() {
     const stake = Number(
         document.getElementById("stake").value
     );
 
-    const message = document.getElementById("message");
-
     if (!selected) {
-        message.innerText = "Select a match first.";
+        showMessage("Select a match first.", true);
         return;
     }
 
     if (!Number.isFinite(stake) || stake <= 0 ||
         !Number.isInteger(stake)) {
-        message.innerText = "Enter a valid whole-number stake.";
+        showMessage("Enter a valid whole-number stake.", true);
         return;
     }
 
     if (stake > balance) {
-        message.innerText = "Insufficient demo balance.";
+        showMessage("Insufficient demo balance.", true);
         return;
     }
 
-    balance -= stake;
+    betting = true;
+    document.getElementById("place-bet").disabled = true;
 
-    const potentialReturn = stake * selected.odds;
+    try {
+        const response = await fetch("/api/bet", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...selected, stake })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error);
 
-    updateBalance();
-
-    message.innerText =
-        `Demo bet placed! Potential return: KSh ${
-            potentialReturn.toFixed(2)
-        }. No real money involved.`;
-
-    selected = null;
-
-    document.getElementById("selection").innerText =
-        "Select another match outcome.";
+        balance = result.balance;
+        updateBalance();
+        showMessage(
+            `Demo bet placed! Potential return: KSh ${result.potentialReturn.toLocaleString("en-KE", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            })}. No real money involved.`,
+            false
+        );
+        document.getElementById("stake").value = "";
+        selected = null;
+        document.querySelectorAll(".odds button").forEach(item => item.classList.remove("selected"));
+        document.getElementById("selection").innerText = "Select another match outcome.";
+    } catch (error) {
+        showMessage(error.message, true);
+    } finally {
+        betting = false;
+        document.getElementById("place-bet").disabled = false;
+    }
 }
+
+function showMessage(text, isError = false) {
+    const message = document.getElementById("message");
+    message.textContent = text;
+    message.className = isError ? "error" : "success";
+}
+
+document.getElementById("reset-wallet").addEventListener("click", async () => {
+    try {
+        const response = await fetch("/api/wallet/reset", { method: "POST" });
+        if (!response.ok) throw new Error("Could not reset balance");
+        const wallet = await response.json();
+        balance = wallet.balance;
+        updateBalance();
+        showMessage("Virtual balance reset to KSh 10,000.");
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+});
 
 loadWallet();
 loadMatches();

@@ -6,48 +6,41 @@
 
     <title>DrexDemo Betting</title>
 
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23075b35%22/><path d=%22M32 10l6 15 16 2-12 11 4 16-14-8-14 8 4-16L10 27l16-2z%22 fill=%22white%22/></svg>">
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-<header>
-    <h1>DREXDEMO</h1>
-    <p>SPORTS SIMULATION</p>
+<header class="topbar">
+    <div>
+        <h1>DREXDEMO</h1>
+        <p>SPORTS SIMULATION</p>
+    </div>
 
-    <div class="wallet">
-        Virtual Balance:
-        <span id="balance">KSh 10,000</span>
+    <div class="wallet" aria-live="polite">
+        <span>Virtual Balance</span>
+        <strong id="balance">KSh 10,000</strong>
     </div>
 </header>
 
 <main>
-
-    <h2>⚽ Football Matches</h2>
-
-    <div id="matches"></div>
-
-    <section class="betslip">
-        <h2>My Demo Bet Slip</h2>
-
-        <div id="selection">
-            Select a match outcome.
-        </div>
-
-        <input
-            type="number"
-            id="stake"
-            placeholder="Virtual stake (KSh)"
-            min="1"
-        >
-
-        <button onclick="placeBet()">
-            PLACE DEMO BET
-        </button>
-
-        <p id="message"></p>
+    <section>
+        <h2>Football Matches</h2>
+        <div id="matches" class="matches"></div>
     </section>
 
+    <aside class="betslip">
+        <h2>My Demo Bet Slip</h2>
+        <div id="selection" class="selection">Select a match outcome.</div>
+
+        <label for="stake">Virtual stake (KSh)</label>
+        <input type="number" id="stake" placeholder="100" min="1" step="1" inputmode="numeric">
+
+        <button id="place-bet" type="button" onclick="placeBet()">PLACE DEMO BET</button>
+        <button id="reset-wallet" class="secondary" type="button">RESET VIRTUAL BALANCE</button>
+        <p id="message" role="status" aria-live="polite"></p>
+    </aside>
 </main>
 
 <script src="script.js"></script>

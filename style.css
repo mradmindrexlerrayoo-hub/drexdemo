@@ -4,94 +4,228 @@
     box-sizing: border-box;
 }
 
+:root {
+    --green-900: #064428;
+    --green-700: #075b35;
+    --green-600: #087c45;
+    --green-100: #e9f5ee;
+    --ink: #19241d;
+    --muted: #68766e;
+    --surface: #ffffff;
+    --background: #f2f5f3;
+    --border: #dde5df;
+}
+
 body {
-    font-family: Arial, sans-serif;
-    background: #f1f4f1;
-    color: #222;
+    min-height: 100vh;
+    font-family: Inter, Arial, sans-serif;
+    background: var(--background);
+    color: var(--ink);
 }
 
-header {
-    background: #075b35;
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--green-700);
     color: white;
-    padding: 25px;
+    padding: 22px max(24px, calc((100vw - 1120px) / 2));
 }
 
-header h1 {
-    font-size: 30px;
-    font-weight: bold;
+.topbar h1 {
+    font-size: 28px;
+    letter-spacing: 0.04em;
 }
 
-header p {
-    margin-top: 5px;
+.topbar p {
+    margin-top: 4px;
+    color: #cce4d5;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
 }
 
 .wallet {
-    margin-top: 15px;
-    background: #064428;
-    padding: 12px;
-    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-width: 180px;
+    padding: 10px 14px;
+    background: var(--green-900);
+    border-radius: 8px;
+}
+
+.wallet span {
+    font-size: 12px;
+    color: #cce4d5;
+}
+
+.wallet strong {
+    margin-top: 3px;
+    font-size: 18px;
 }
 
 main {
-    padding: 20px;
-    max-width: 1100px;
-    margin: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 24px;
+    max-width: 1120px;
+    margin: 36px auto;
+    padding: 0 24px;
 }
 
-h2 {
-    margin-bottom: 20px;
+main > section h2,
+.betslip h2 {
+    margin-bottom: 16px;
+}
+
+.matches {
+    display: grid;
+    gap: 12px;
 }
 
 .match {
-    background: white;
-    padding: 20px;
-    margin-bottom: 15px;
-    border-radius: 8px;
-    box-shadow: 0 2px 5px #ddd;
+    background: var(--surface);
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
 }
 
 .teams {
-    font-weight: bold;
-    margin-bottom: 15px;
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 14px;
 }
 
 .odds {
-    display: flex;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
 }
 
 .odds button {
-    flex: 1;
-    padding: 12px;
-    background: #087c45;
-    color: white;
-    border: none;
-    border-radius: 5px;
+    min-height: 44px;
+    background: var(--green-100);
+    color: var(--green-900);
+    border: 1px solid #cfe2d5;
+    border-radius: 6px;
     cursor: pointer;
+    font-weight: 800;
 }
 
-.odds button:hover {
-    background: #064428;
+.odds button:hover,
+.odds button:focus-visible {
+    background: #d8ecdf;
+    border-color: var(--green-600);
+}
+
+.odds button.selected {
+    background: var(--green-700);
+    color: white;
+    border-color: var(--green-700);
 }
 
 .betslip {
-    background: white;
+    align-self: start;
+    position: sticky;
+    top: 24px;
+    background: var(--surface);
     padding: 20px;
-    margin-top: 25px;
-    border-radius: 8px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.selection {
+    min-height: 76px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 12px;
+    margin-bottom: 14px;
+    background: var(--background);
+    border-radius: 6px;
+    color: var(--muted);
+}
+
+.selection strong {
+    color: var(--ink);
+}
+
+.betslip label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 13px;
+    font-weight: 700;
 }
 
 input {
     width: 100%;
-    padding: 12px;
-    margin: 15px 0;
+    height: 44px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 16px;
 }
 
 .betslip button {
     width: 100%;
-    padding: 14px;
-    background: #075b35;
+    min-height: 44px;
+    padding: 12px;
+    background: var(--green-700);
     color: white;
     border: none;
+    border-radius: 6px;
     cursor: pointer;
+    font-weight: 800;
+}
+
+.betslip button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.betslip button.secondary {
+    margin-top: 8px;
+    background: transparent;
+    color: var(--green-700);
+    border: 1px solid var(--green-700);
+}
+
+#message {
+    min-height: 40px;
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.success {
+    color: var(--green-700);
+}
+
+.error {
+    color: #b42318;
+}
+
+@media (max-width: 760px) {
+    .topbar {
+        align-items: flex-start;
+        gap: 16px;
+        padding: 18px 16px;
+    }
+
+    .wallet {
+        min-width: 140px;
+    }
+
+    main {
+        grid-template-columns: 1fr;
+        margin-top: 24px;
+        padding: 0 16px;
+    }
+
+    .betslip {
+        position: static;
+    }
 }
