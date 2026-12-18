@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DrexDemo Betting</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <h1>DREXDEMO</h1>
+    <p>SPORTS SIMULATION</p>
+
+    <div class="wallet">
+        Virtual Balance:
+        <span id="balance">KSh 10,000</span>
+    </div>
+</header>
+
+<main>
+
+    <h2>⚽ Football Matches</h2>
+
+    <div id="matches"></div>
+
+    <section class="betslip">
+        <h2>My Demo Bet Slip</h2>
+
+        <div id="selection">
+            Select a match outcome.
+        </div>
+
+        <input
+            type="number"
+            id="stake"
+            placeholder="Virtual stake (KSh)"
+            min="1"
+        >
+
+        <button onclick="placeBet()">
+            PLACE DEMO BET
+        </button>
+
+        <p id="message"></p>
+    </section>
+
+</main>
+
+<script src="script.js"></script>
+
+</body>
+</html>
